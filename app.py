@@ -3,7 +3,8 @@ import matplotlib.patches as patches
 import numpy as np
 import random
 from matplotlib.animation import FuncAnimation
-from IPython.display import HTML
+import streamlit as st
+import streamlit.components.v1 as components
 
 # Definicje funkcji pomocniczych do rysowania
 def rysuj_kolo(ax, x, y, promien, kolor, zorder=3):
@@ -160,7 +161,8 @@ def update(frame):
 
 # Tworzenie animacji
 ani = FuncAnimation(fig, update, frames=80, interval=50, blit=True)
-plt.close()
+
 
 # Renderowanie wideo w notebooku
-HTML(ani.to_html5_video())
+st.title("Projekt Mikołaj")
+components.html(ani.to_html5_video(), height=600, scrolling=True)
