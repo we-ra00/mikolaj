@@ -176,6 +176,33 @@ with col2:
 with col3:
     reset_btn = st.button("Resetuj śnieg")
 
+import time
+
+st.title("Projekt Mikołaj — animacja")
+
+# Przyciski sterujące
+col1, col2, col3, col4 = st.columns(4)
+with col1:
+    start_btn = st.button("Uruchom animację")
+with col2:
+    snieg_btn = st.button("Zamieć śnieżna")
+with col3:
+    reset_btn = st.button("Resetuj śnieg")
+with col4:
+    zyczenia_btn = st.button("Zmień życzenia")
+
+if "nr_zyczen" not in st.session_state:
+    st.session_state.nr_zyczen = 0
+
+if zyczenia_btn:
+    st.session_state.nr_zyczen = (st.session_state.nr_zyczen + 1) % 3
+
+lista_zyczen = [
+    "Wesołych Świąt od Mikołaja i Rudolfa!",
+    "Śnieżnych, spokojnych i radosnych Świąt!",
+    "Szczęśliwego Nowego Roku i mnóstwa prezentów!"
+]
+
 predkosc_mnoznik = st.slider("Prędkość opadania śniegu", 0.5, 3.0, 1.0, 0.25)
 
 if reset_btn:
@@ -183,24 +210,43 @@ if reset_btn:
     x_snieg = np.random.uniform(-10, 10, liczba_platkow)
     snieg_scatter.set_offsets(np.c_[x_snieg, y_snieg])
 
-if snieg_btn:
-    predkosc_mnoznik = 2.5
+mnoznik_aktywny = 2.5 if snieg_btn else predkosc_mnoznik
 
+def przygotuj_scene():
+    # Ciemne tło dla całego wykresu i ramki figury
+    fig.patch.set_facecolor("#0b132b")
+    ax.set_facecolor("#0b132b")
+    ax.set_xlim(-10, 10)
+    ax.set_ylim(-10, 10)
+    ax.axis("off")
+
+    # Wyczyść poprzednie tytuły/teksty figury i dodaj życzenia na ciemnym tle
+    fig.texts.clear()
+    ax.set_title("")
+    fig.text(
+        0.5, 0.93,
+        lista_zyczen[st.session_state.nr_zyczen],
+        ha="center", va="center",
+        color="#ffffff", fontsize=16, fontweight="bold"
+    )
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.86, bottom=0.02)
+
+przygotuj_scene()
 placeholder = st.empty()
 
-# Pokaż aktualny kadr od razu
+# Wyświetl pełny kadr z ciemnym tłem i życzeniami
 with placeholder.container():
-    st.pyplot(fig)
+    st.pyplot(fig, use_container_width=True)
 
-# Po kliknięciu przycisku odtwórz klatki animacji
 if start_btn:
     for _ in range(80):
-        y_snieg = y_snieg - predkosc_opadania * predkosc_mnoznik
+        y_snieg = y_snieg - predkosc_opadania * mnoznik_aktywny
         for i in range(liczba_platkow):
             if y_snieg[i] < -10:
                 y_snieg[i] = random.uniform(10, 11)
                 x_snieg[i] = random.uniform(-10, 10)
         snieg_scatter.set_offsets(np.c_[x_snieg, y_snieg])
+        przygotuj_scene()
         with placeholder.container():
-            st.pyplot(fig)
+            st.pyplot(fig, use_container_width=True)
         time.sleep(0.05)
