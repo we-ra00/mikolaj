@@ -102,12 +102,40 @@ def rysuj_kominek(ax, kx, ky, migotanie=1.0):
     rysuj_kolo(ax, kx + 0.1, ky + 0.85, promien=0.25 * migotanie, kolor="#fff3b0", zorder=2.2)
 
 
+def rysuj_spadajaca_gwiazde(ax, gx, gy):
+    # Warkocz (ślad w kierunku przeciwnym do lotu: w prawo i lekko w górę)
+    ax.plot(
+        [gx, gx + 1.2, gx + 2.4],
+        [gy, gy + 0.45, gy + 0.9],
+        color="#ffe066",
+        linewidth=2.2,
+        alpha=0.65,
+        zorder=2.4,
+    )
+    ax.plot(
+        [gx, gx + 0.7],
+        [gy, gy + 0.26],
+        color="#fff9db",
+        linewidth=3.2,
+        alpha=0.9,
+        zorder=2.5,
+    )
+    # Jasna głowa gwiazdy
+    rysuj_elipse(ax, gx, gy, 0.85, 0.24, -20, "#fff3b0", zorder=2.6)
+    rysuj_elipse(ax, gx, gy, 0.24, 0.85, -20, "#fff3b0", zorder=2.6)
+    rysuj_kolo(ax, gx, gy, promien=0.22, kolor="#ffffff", zorder=2.7)
+
+
 liczba_platkow = 140
 
 if "nr_zyczen" not in st.session_state:
     st.session_state.nr_zyczen = 0
 if "krok" not in st.session_state:
     st.session_state.krok = 0
+if "gwiazda_x" not in st.session_state:
+    st.session_state.gwiazda_x = 6.5
+if "gwiazda_y" not in st.session_state:
+    st.session_state.gwiazda_y = 8.2
 if (
     "x_snieg" not in st.session_state
     or "y_snieg" not in st.session_state
@@ -141,6 +169,8 @@ with col3:
     if st.button("Resetuj śnieg"):
         st.session_state.x_snieg = np.random.uniform(-10, 10, liczba_platkow)
         st.session_state.y_snieg = np.random.uniform(-10, 10, liczba_platkow)
+        st.session_state.gwiazda_x = 7.5
+        st.session_state.gwiazda_y = 8.5
 with col4:
     if st.button("Zmień życzenia"):
         st.session_state.nr_zyczen = (st.session_state.nr_zyczen + 1) % len(lista_zyczen)
@@ -162,8 +192,15 @@ def przesun_snieg(mnoznik):
         if st.session_state.x_snieg[i] < -10:
             st.session_state.x_snieg[i] = 10.0
 
+    # Ruch spadającej gwiazdy w lewo i lekko w dół
+    st.session_state.gwiazda_x -= 0.75 * max(0.8, mnoznik * 0.7)
+    st.session_state.gwiazda_y -= 0.28 * max(0.8, mnoznik * 0.7)
+    if st.session_state.gwiazda_x < -9.5 or st.session_state.gwiazda_y < 2.5:
+        st.session_state.gwiazda_x = random.uniform(5.5, 9.5)
+        st.session_state.gwiazda_y = random.uniform(7.2, 9.2)
 
-def zbuduj_scene(x_sn, y_sn, rozmiary_sn, tekst_zyczen, tryb_tla, krok):
+
+def zbuduj_scene(x_sn, y_sn, rozmiary_sn, tekst_zyczen, tryb_tla, krok, gx, gy):
     fig, ax = plt.subplots(figsize=(6.5, 6.5), dpi=90)
     kolor_tla = "#0b132b" if tryb_tla == "Nocny las i choinka" else "#231412"
     fig.patch.set_facecolor(kolor_tla)
@@ -176,6 +213,8 @@ def zbuduj_scene(x_sn, y_sn, rozmiary_sn, tekst_zyczen, tryb_tla, krok):
         ax.add_patch(patches.Rectangle((-10, -10), 20, 3.3, color="#3d261c", zorder=1.2))
         rysuj_kominek(ax, kx=6.8, ky=-6.7, migotanie=0.92 + 0.15 * np.sin(krok * 0.7))
         rysuj_duza_choinke_z_ozdobami(ax, cx=-6.8, base_y=-6.2)
+
+    rysuj_spadajaca_gwiazde(ax, gx, gy)
 
     ax.scatter(
         x_sn, y_sn, color="white", s=rozmiary_sn, alpha=0.85, edgecolors="none", zorder=1.7
@@ -257,6 +296,8 @@ fig = zbuduj_scene(
     aktualne_zyczenia,
     scena_tla,
     st.session_state.krok,
+    st.session_state.gwiazda_x,
+    st.session_state.gwiazda_y,
 )
 miejsce.pyplot(fig, use_container_width=True)
 plt.close(fig)
@@ -271,6 +312,8 @@ if start_anim:
             aktualne_zyczenia,
             scena_tla,
             st.session_state.krok,
+            st.session_state.gwiazda_x,
+            st.session_state.gwiazda_y,
         )
         miejsce.pyplot(fig, use_container_width=True)
         plt.close(fig)
