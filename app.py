@@ -165,4 +165,4 @@ ani = FuncAnimation(fig, update, frames=80, interval=50, blit=True)
 
 # Renderowanie wideo w notebooku
 st.title("Projekt Mikołaj")
-components.html(ani.to_html5_video(), height=600, scrolling=True)
+components.html(ani.to_jshtml(), height=650, scrolling=True)
