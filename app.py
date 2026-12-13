@@ -159,10 +159,48 @@ def update(frame):
     snieg_scatter.set_offsets(np.c_[x_snieg, y_snieg])
     return snieg_scatter,
 
-# Tworzenie animacji
-ani = FuncAnimation(fig, update, frames=80, interval=50, blit=True)
+
 
 
 # Renderowanie wideo w notebooku
-st.title("Projekt Mikołaj")
-components.html(ani.to_jshtml(), height=650, scrolling=True)
+import time
+
+st.title("Projekt Mikołaj — animacja")
+
+# Przyciski sterujące
+col1, col2, col3 = st.columns(3)
+with col1:
+    start_btn = st.button("Uruchom animację")
+with col2:
+    snieg_btn = st.button("Zamieć śnieżna")
+with col3:
+    reset_btn = st.button("Resetuj śnieg")
+
+predkosc_mnoznik = st.slider("Prędkość opadania śniegu", 0.5, 3.0, 1.0, 0.25)
+
+if reset_btn:
+    y_snieg = np.random.uniform(-10, 10, liczba_platkow)
+    x_snieg = np.random.uniform(-10, 10, liczba_platkow)
+    snieg_scatter.set_offsets(np.c_[x_snieg, y_snieg])
+
+if snieg_btn:
+    predkosc_mnoznik = 2.5
+
+placeholder = st.empty()
+
+# Pokaż aktualny kadr od razu
+with placeholder.container():
+    st.pyplot(fig)
+
+# Po kliknięciu przycisku odtwórz klatki animacji
+if start_btn:
+    for _ in range(80):
+        y_snieg = y_snieg - predkosc_opadania * predkosc_mnoznik
+        for i in range(liczba_platkow):
+            if y_snieg[i] < -10:
+                y_snieg[i] = random.uniform(10, 11)
+                x_snieg[i] = random.uniform(-10, 10)
+        snieg_scatter.set_offsets(np.c_[x_snieg, y_snieg])
+        with placeholder.container():
+            st.pyplot(fig)
+        time.sleep(0.05)
